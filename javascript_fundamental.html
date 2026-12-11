@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #f3f4f6;
+        color: #1f2937;
+      }
+
+      section {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 20px;
+      }
+
+      section > div:first-child {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.75rem;
+      }
+
+      .tombol-toggle {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.25s ease;
+      }
+
+      .tombol-toggle:hover {
+        background: #1d4ed8;
+      }
+
+      /* Grid 4 kolom */
+      .container-barang {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+      }
+
+      /* Card */
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+      }
+
+      .form-check {
+        position: absolute;
+        top: 26px;
+        left: 26px;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #2563eb;
+        z-index: 1;
+      }
+
+      .gambar-barang {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 4px;
+        transition: filter 0.3s ease;
+      }
+
+      .card:hover .gambar-barang {
+        filter: brightness(1.05) saturate(1.1);
+      }
+
+      .nama-barang {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .desc-barang {
+        margin: 0;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: #9ca3af;
+        flex-grow: 1;
+      }
+
+      .harga-barang {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #111827;
+      }
+
+      /* Badge kategori */
+      .kategori-barang {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: #e5e7eb;
+        color: #374151;
+      }
+
+      /* Warna badge per kategori (dikenali dari alt gambar = nama barang) */
+      .card:has(img[alt="Bayam"], img[alt="Wortel"]) .kategori-barang {
+        background: #dcfce7;
+        color: #15803d; /* Sayuran */
+      }
+
+      .card:has(img[alt="Apel Merah"], img[alt="Pisang Cavendish"])
+        .kategori-barang {
+        background: #fef3c7;
+        color: #b45309; /* Buah */
+      }
+
+      .card:has(img[alt="Daging Sapi"], img[alt="Daging Ayam"])
+        .kategori-barang {
+        background: #fee2e2;
+        color: #b91c1c; /* Daging */
+      }
+
+      .card:has(img[alt="Beras Premium"], img[alt="Minyak Goreng"])
+        .kategori-barang {
+        background: #dbeafe;
+        color: #1d4ed8; /* Bahan Pokok */
+      }
+
+      /* Responsif */
+      @media (max-width: 992px) {
+        .container-barang {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 576px) {
+        .container-barang {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section>
+      <div>
+        <h1>List Daftar Belanja</h1>
+        <button class="tombol-toggle">Barang terbeli</button>
+      </div>
+
+      <div class="container-barang"></div>
+
+      <template id="template-barang">
+        <div class="card">
+          <input type="checkbox" class="form-check" />
+          <img class="gambar-barang" src="" alt="" />
+          <h2 class="nama-barang"></h2>
+          <p class="desc-barang"></p>
+          <span class="harga-barang"></span>
+          <div>
+            <span class="kategori-barang"></span>
+          </div>
+        </div>
+      </template>
+    </section>
+    <script>
+      const barangBelanja = [
+        {
+          id: 1,
+          nama: "Bayam",
+          harga: 5000,
+          deskripsi:
+            "Bayam segar pilihan, cocok untuk sayur bening dan tumisan.",
+          gambar:
+            "https://images.unsplash.com/photo-1574316071802-0d684efa7bf5?auto=format&fit=crop&w=800&q=80",
+          kategori: "Sayuran",
+          terbeli: true,
+        },
+        {
+          id: 2,
+          nama: "Wortel",
+          harga: 8000,
+          deskripsi: "Wortel segar kaya vitamin A, cocok untuk sup dan jus.",
+          gambar:
+            "https://images.unsplash.com/photo-1639086495429-d60e72c53c81?auto=format&fit=crop&w=800&q=80",
+          kategori: "Sayuran",
+          terbeli: false,
+        },
+        {
+          id: 3,
+          nama: "Apel Merah",
+          harga: 25000,
+          deskripsi: "Apel merah dengan rasa manis dan tekstur renyah.",
+          gambar:
+            "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=800&q=80",
+          kategori: "Buah",
+          terbeli: true,
+        },
+        {
+          id: 4,
+          nama: "Pisang Cavendish",
+          harga: 15000,
+          deskripsi: "Pisang segar dengan tekstur lembut dan rasa manis alami.",
+          gambar:
+            "https://images.unsplash.com/photo-1635843115461-0c29b8509b2e?auto=format&fit=crop&w=800&q=80",
+          kategori: "Buah",
+          terbeli: false,
+        },
+        {
+          id: 5,
+          nama: "Daging Sapi",
+          harga: 120000,
+          deskripsi:
+            "Daging sapi segar berkualitas, cocok untuk rendang dan steak.",
+          gambar:
+            "https://images.unsplash.com/photo-1613454320437-0c228c8b1723?auto=format&fit=crop&w=800&q=80",
+          kategori: "Daging",
+          terbeli: false,
+        },
+        {
+          id: 6,
+          nama: "Daging Ayam",
+          harga: 35000,
+          deskripsi:
+            "Daging ayam segar yang cocok untuk berbagai masakan rumahan.",
+          gambar:
+            "https://images.unsplash.com/photo-1642102904019-2eb4c4d2b492?auto=format&fit=crop&w=800&q=80",
+          kategori: "Daging",
+          terbeli: true,
+        },
+        {
+          id: 7,
+          nama: "Beras Premium",
+          harga: 75000,
+          deskripsi: "Beras premium berkualitas dengan tekstur pulen.",
+          gambar:
+            "https://images.unsplash.com/photo-1704916029292-ec7b5976204c?auto=format&fit=crop&w=800&q=80",
+          kategori: "Bahan Pokok",
+          terbeli: false,
+        },
+        {
+          id: 8,
+          nama: "Minyak Goreng",
+          harga: 18000,
+          deskripsi:
+            "Minyak goreng berkualitas untuk kebutuhan memasak sehari-hari.",
+          gambar:
+            "https://images.unsplash.com/photo-1662058595162-10e024b1a907?auto=format&fit=crop&w=800&q=80",
+          kategori: "Bahan Pokok",
+          terbeli: true,
+        },
+      ];
+
+      const template = document.querySelector("#template-barang");
+      const container = document.querySelector(".container-barang");
+      const toggleBtn = document.querySelector(".tombol-toggle");
+      let tampilkanSemuaBarang = true;
+
+      function renderProduct(products) {
+        container.replaceChildren();
+        products.forEach((product) => {
+          const clone = template.content.cloneNode(true);
+
+          const checkbox = clone.querySelector(".form-check");
+          checkbox.checked = product.terbeli;
+          checkbox.dataset.id = product.id;
+
+          clone.querySelector(".gambar-barang").src = product.gambar;
+          clone.querySelector(".gambar-barang").alt = product.nama;
+          clone.querySelector(".nama-barang").textContent = product.nama;
+          clone.querySelector(".desc-barang").textContent = product.deskripsi;
+          clone.querySelector(".harga-barang").textContent =
+            `Rp. ${product.harga.toLocaleString("id-ID")}`;
+          clone.querySelector(".kategori-barang").textContent =
+            product.kategori;
+
+          container.appendChild(clone);
+        });
+      }
+
+      renderProduct(tampilkanBarang());
+
+      container.addEventListener("change", (e) => {
+        if (!e.target.matches(".form-check")) return;
+        const id = Number(e.target.dataset.id);
+        const product = barangBelanja.find((p) => p.id === id);
+
+        if (product) {
+          product.terbeli = e.target.checked;
+        }
+        renderProduct(tampilkanBarang());
+      });
+
+      function filterBuy(products) {
+        return products.filter((product) => product.terbeli);
+      }
+
+      function tampilkanBarang() {
+        return tampilkanSemuaBarang ? barangBelanja : filterBuy(barangBelanja);
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        tampilkanSemuaBarang = !tampilkanSemuaBarang;
+
+        toggleBtn.textContent = tampilkanSemuaBarang
+          ? "Barang terbeli"
+          : "Semua barang";
+
+        renderProduct(tampilkanBarang());
+      });
+    </script>
+  </body>
+</html>
